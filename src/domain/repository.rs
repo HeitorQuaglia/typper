@@ -1,4 +1,4 @@
-use crate::model::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email};
+use super::model::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email};
 
 pub trait UserRepository {
     fn create(&self, user: User) -> Result<(), &'static str>;

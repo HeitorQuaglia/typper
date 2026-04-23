@@ -1,6 +1,4 @@
-use crate::service::{CommentService, PostService, UserService};
-use crate::repository::UserRepository;
-use crate::model::{User, Email};
+use crate::domain::{CommentService, PostService, UserService, User, Email, UserRepository};
 use chrono::Utc;
 use uuid::Uuid;
 

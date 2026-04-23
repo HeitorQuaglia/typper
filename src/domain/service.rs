@@ -1,4 +1,4 @@
-use crate::model::{User, Email};
+use super::model::{User, Email};
 
 pub trait UserService {
     fn create_user(&self, username: String, email: Email, bio: String, avatar_url: String) -> Result<User, &'static str>;

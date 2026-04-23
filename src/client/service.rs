@@ -1,5 +1,4 @@
-use crate::service::{CommentService, PostService, UserService};
-use crate::model::{User, Email};
+use crate::domain::{CommentService, PostService, UserService, User, Email};
 
 pub struct ClientUserService {
     pub server_addr: String,

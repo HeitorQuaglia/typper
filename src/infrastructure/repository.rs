@@ -1,5 +1,4 @@
-use crate::model::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email};
-use crate::repository::*;
+use crate::domain::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email, UserRepository, PostRepository, CommentRepository, TagRepository, PostTagRepository, ClapRepository, FollowUserRepository, BookmarkRepository};
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::sync::Arc;
