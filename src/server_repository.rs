@@ -1,27 +1,57 @@
 use crate::model::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email};
 use crate::repository::*;
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::sync::Arc;
 
-pub struct InMemoryUserRepository;
+#[derive(Clone)]
+pub struct InMemoryUserRepository {
+    store: Arc<Mutex<HashMap<String, User>>>,
+}
+
+impl InMemoryUserRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl UserRepository for InMemoryUserRepository {
-    fn create(&self, _user: User) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, user: User) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.contains_key(&user.id) {
+            return Err("user already exists");
+        }
+        store.insert(user.id.clone(), user);
+        Ok(())
     }
 
-    fn get_by_id(&self, _id: &str) -> Result<Option<User>, &'static str> {
-        todo!()
+    fn get_by_id(&self, id: &str) -> Result<Option<User>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.get(id).cloned())
     }
 
-    fn get_by_email(&self, _email: &Email) -> Result<Option<User>, &'static str> {
-        todo!()
+    fn get_by_email(&self, email: &Email) -> Result<Option<User>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.values().find(|u| u.email == *email).cloned())
     }
 
-    fn update(&self, _user: User) -> Result<(), &'static str> {
-        todo!()
+    fn update(&self, user: User) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if !store.contains_key(&user.id) {
+            return Err("user not found");
+        }
+        store.insert(user.id.clone(), user);
+        Ok(())
     }
 
-    fn delete(&self, _id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.remove(id).is_none() {
+            return Err("user not found");
+        }
+        Ok(())
     }
 }
 
