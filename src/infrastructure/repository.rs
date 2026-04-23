@@ -59,30 +59,42 @@ impl UserRepository for InMemoryUserRepository {
     }
 }
 
+#[derive(Clone)]
 pub struct InMemoryPostRepository {
     store: Arc<Mutex<HashMap<String, Post>>>,
+}
+
+impl InMemoryPostRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
 }
 
 impl PostRepository for InMemoryPostRepository {
     fn create(&self, post: Post) -> Result<(), &'static str> {
         let mut store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
+        if store.contains_key(&post.id) {
+            return Err("post already exists");
+        }
         store.insert(post.id.clone(), post);
         Ok(())
     }
 
     fn get_by_id(&self, id: &str) -> Result<Option<Post>, &'static str> {
         let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
-        Ok(store.values().find(|u| u.id == *id).cloned())
+        Ok(store.get(id).cloned())
     }
 
     fn get_by_slug(&self, slug: &str) -> Result<Option<Post>, &'static str> {
         let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
-        Ok(store.values().find(|u| u.slug == *slug).cloned())
+        Ok(store.values().find(|p| p.slug == slug).cloned())
     }
 
     fn get_by_author(&self, author_id: &str) -> Result<Vec<Post>, &'static str> {
         let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
-        Ok(store.values().filter(|u| u.author_id == author_id).cloned().collect())
+        Ok(store.values().filter(|p| p.author_id == author_id).cloned().collect())
     }
 
     fn update(&self, post: Post) -> Result<(), &'static str> {
@@ -97,132 +109,265 @@ impl PostRepository for InMemoryPostRepository {
     fn delete(&self, id: &str) -> Result<(), &'static str> {
         let mut store = self.store.lock().unwrap();
         if store.remove(id).is_none() {
-            return Err("user not found");
+            return Err("post not found");
         }
         Ok(())
     }
 }
 
-pub struct InMemoryCommentRepository;
+#[derive(Clone)]
+pub struct InMemoryCommentRepository {
+    store: Arc<Mutex<HashMap<String, Comment>>>,
+}
+
+impl InMemoryCommentRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl CommentRepository for InMemoryCommentRepository {
-    fn create(&self, _comment: Comment) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, comment: Comment) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.contains_key(&comment.id) {
+            return Err("comment already exists");
+        }
+        store.insert(comment.id.clone(), comment);
+        Ok(())
     }
 
-    fn get_by_id(&self, _id: &str) -> Result<Option<Comment>, &'static str> {
-        todo!()
+    fn get_by_id(&self, id: &str) -> Result<Option<Comment>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.get(id).cloned())
     }
 
-    fn get_by_post(&self, _post_id: &str) -> Result<Vec<Comment>, &'static str> {
-        todo!()
+    fn get_by_post(&self, post_id: &str) -> Result<Vec<Comment>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.values().filter(|c| c.post_id == post_id).cloned().collect())
     }
 
-    fn update(&self, _comment: Comment) -> Result<(), &'static str> {
-        todo!()
+    fn update(&self, comment: Comment) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if !store.contains_key(&comment.id) {
+            return Err("comment not found");
+        }
+        store.insert(comment.id.clone(), comment);
+        Ok(())
     }
 
-    fn delete(&self, _id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.remove(id).is_none() {
+            return Err("comment not found");
+        }
+        Ok(())
     }
 }
 
-pub struct InMemoryTagRepository;
+#[derive(Clone)]
+pub struct InMemoryTagRepository {
+    store: Arc<Mutex<HashMap<String, Tag>>>,
+}
+
+impl InMemoryTagRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl TagRepository for InMemoryTagRepository {
-    fn create(&self, _tag: Tag) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, tag: Tag) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.contains_key(&tag.id) {
+            return Err("tag already exists");
+        }
+        store.insert(tag.id.clone(), tag);
+        Ok(())
     }
 
-    fn get_by_id(&self, _id: &str) -> Result<Option<Tag>, &'static str> {
-        todo!()
+    fn get_by_id(&self, id: &str) -> Result<Option<Tag>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.get(id).cloned())
     }
 
-    fn get_by_slug(&self, _slug: &str) -> Result<Option<Tag>, &'static str> {
-        todo!()
+    fn get_by_slug(&self, slug: &str) -> Result<Option<Tag>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.values().find(|t| t.slug == slug).cloned())
     }
 }
 
-pub struct InMemoryPostTagRepository;
+#[derive(Clone)]
+pub struct InMemoryPostTagRepository {
+    store: Arc<Mutex<HashMap<(String, String), PostTag>>>,
+}
+
+impl InMemoryPostTagRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl PostTagRepository for InMemoryPostTagRepository {
-    fn create(&self, _post_tag: PostTag) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, post_tag: PostTag) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        let key = (post_tag.post_id.clone(), post_tag.tag_id.clone());
+        if store.contains_key(&key) {
+            return Err("post tag already exists");
+        }
+        store.insert(key, post_tag);
+        Ok(())
     }
 
     fn get_by_post(&self, _post_id: &str) -> Result<Vec<Tag>, &'static str> {
-        todo!()
+        todo!("requires access to TagRepository to fetch full Tag objects")
     }
 
-    fn delete(&self, _post_id: &str, _tag_id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, post_id: &str, tag_id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        let key = (post_id.to_string(), tag_id.to_string());
+        if store.remove(&key).is_none() {
+            return Err("post tag not found");
+        }
+        Ok(())
     }
 }
 
-pub struct InMemoryClapRepository;
+#[derive(Clone)]
+pub struct InMemoryClapRepository {
+    store: Arc<Mutex<HashMap<String, Clap>>>,
+}
+
+impl InMemoryClapRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl ClapRepository for InMemoryClapRepository {
-    fn create(&self, _clap: Clap) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, clap: Clap) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.contains_key(&clap.id) {
+            return Err("clap already exists");
+        }
+        store.insert(clap.id.clone(), clap);
+        Ok(())
     }
 
-    fn get_by_user_and_target(
-        &self,
-        _user_id: &str,
-        _target_id: &str,
-    ) -> Result<Option<Clap>, &'static str> {
-        todo!()
+    fn get_by_user_and_target(&self, user_id: &str, target_id: &str) -> Result<Option<Clap>, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.values().find(|c| c.user_id == user_id && c.target_id == target_id).cloned())
     }
 
-    fn delete(&self, _id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.remove(id).is_none() {
+            return Err("clap not found");
+        }
+        Ok(())
     }
 
-    fn count_by_target(&self, _target_id: &str) -> Result<u64, &'static str> {
-        todo!()
+    fn count_by_target(&self, target_id: &str) -> Result<u64, &'static str> {
+        let store = self.store.lock().unwrap();
+        Ok(store.values().filter(|c| c.target_id == target_id).count() as u64)
     }
 }
 
-pub struct InMemoryFollowUserRepository;
+#[derive(Clone)]
+pub struct InMemoryFollowUserRepository {
+    store: Arc<Mutex<HashMap<(String, String), FollowUser>>>,
+}
+
+impl InMemoryFollowUserRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl FollowUserRepository for InMemoryFollowUserRepository {
-    fn create(&self, _follow: FollowUser) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, follow: FollowUser) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        let key = (follow.follower_id.clone(), follow.following_id.clone());
+        if store.contains_key(&key) {
+            return Err("follow already exists");
+        }
+        store.insert(key, follow);
+        Ok(())
     }
 
     fn get_followers(&self, _user_id: &str) -> Result<Vec<User>, &'static str> {
-        todo!()
+        todo!("requires access to UserRepository to fetch full User objects")
     }
 
     fn get_following(&self, _user_id: &str) -> Result<Vec<User>, &'static str> {
-        todo!()
+        todo!("requires access to UserRepository to fetch full User objects")
     }
 
-    fn delete(&self, _follower_id: &str, _following_id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, follower_id: &str, following_id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        let key = (follower_id.to_string(), following_id.to_string());
+        if store.remove(&key).is_none() {
+            return Err("follow not found");
+        }
+        Ok(())
     }
 
-    fn is_following(&self, _follower_id: &str, _following_id: &str) -> Result<bool, &'static str> {
-        todo!()
+    fn is_following(&self, follower_id: &str, following_id: &str) -> Result<bool, &'static str> {
+        let store = self.store.lock().unwrap();
+        let key = (follower_id.to_string(), following_id.to_string());
+        Ok(store.contains_key(&key))
     }
 }
 
-pub struct InMemoryBookmarkRepository;
+#[derive(Clone)]
+pub struct InMemoryBookmarkRepository {
+    store: Arc<Mutex<HashMap<(String, String), Bookmark>>>,
+}
+
+impl InMemoryBookmarkRepository {
+    pub fn new() -> Self {
+        Self {
+            store: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+}
 
 impl BookmarkRepository for InMemoryBookmarkRepository {
-    fn create(&self, _bookmark: Bookmark) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, bookmark: Bookmark) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        let key = (bookmark.user_id.clone(), bookmark.post_id.clone());
+        if store.contains_key(&key) {
+            return Err("bookmark already exists");
+        }
+        store.insert(key, bookmark);
+        Ok(())
     }
 
     fn get_by_user(&self, _user_id: &str) -> Result<Vec<Post>, &'static str> {
-        todo!()
+        todo!("requires access to PostRepository to fetch full Post objects")
     }
 
-    fn delete(&self, _user_id: &str, _post_id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, user_id: &str, post_id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        let key = (user_id.to_string(), post_id.to_string());
+        if store.remove(&key).is_none() {
+            return Err("bookmark not found");
+        }
+        Ok(())
     }
 
-    fn is_bookmarked(&self, _user_id: &str, _post_id: &str) -> Result<bool, &'static str> {
-        todo!()
+    fn is_bookmarked(&self, user_id: &str, post_id: &str) -> Result<bool, &'static str> {
+        let store = self.store.lock().unwrap();
+        let key = (user_id.to_string(), post_id.to_string());
+        Ok(store.contains_key(&key))
     }
 }
