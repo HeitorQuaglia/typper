@@ -1,4 +1,31 @@
-use crate::service::{CommentService, PostService};
+use crate::service::{CommentService, PostService, UserService};
+use crate::model::{User, Email};
+
+pub struct ClientUserService {
+    pub server_addr: String,
+}
+
+impl UserService for ClientUserService {
+    fn create_user(&self, _username: String, _email: Email, _bio: String, _avatar_url: String) -> Result<User, &'static str> {
+        todo!()
+    }
+
+    fn get_user(&self, _id: &str) -> Result<Option<User>, &'static str> {
+        todo!()
+    }
+
+    fn get_user_by_email(&self, _email: &Email) -> Result<Option<User>, &'static str> {
+        todo!()
+    }
+
+    fn update_user(&self, _id: String, _username: Option<String>, _bio: Option<String>, _avatar_url: Option<String>) -> Result<User, &'static str> {
+        todo!()
+    }
+
+    fn delete_user(&self, _id: &str) -> Result<(), &'static str> {
+        todo!()
+    }
+}
 
 pub struct ClientPostService {
     pub server_addr: String,

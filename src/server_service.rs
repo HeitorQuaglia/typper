@@ -1,4 +1,57 @@
-use crate::service::{CommentService, PostService};
+use crate::service::{CommentService, PostService, UserService};
+use crate::repository::UserRepository;
+use crate::model::{User, Email};
+use chrono::Utc;
+use uuid::Uuid;
+
+pub struct ServerUserService {
+    pub repository: Box<dyn UserRepository>,
+}
+
+impl UserService for ServerUserService {
+    fn create_user(&self, username: String, email: Email, bio: String, avatar_url: String) -> Result<User, &'static str> {
+        let user = User {
+            id: Uuid::new_v4().to_string(),
+            username,
+            email,
+            bio,
+            avatar_url,
+            created_at: Utc::now(),
+        };
+        self.repository.create(user.clone())?;
+        Ok(user)
+    }
+
+    fn get_user(&self, id: &str) -> Result<Option<User>, &'static str> {
+        self.repository.get_by_id(id)
+    }
+
+    fn get_user_by_email(&self, email: &Email) -> Result<Option<User>, &'static str> {
+        self.repository.get_by_email(email)
+    }
+
+    fn update_user(&self, id: String, username: Option<String>, bio: Option<String>, avatar_url: Option<String>) -> Result<User, &'static str> {
+        let mut user = self.repository.get_by_id(&id)?
+            .ok_or("user not found")?;
+
+        if let Some(new_username) = username {
+            user.username = new_username;
+        }
+        if let Some(new_bio) = bio {
+            user.bio = new_bio;
+        }
+        if let Some(new_avatar_url) = avatar_url {
+            user.avatar_url = new_avatar_url;
+        }
+
+        self.repository.update(user.clone())?;
+        Ok(user)
+    }
+
+    fn delete_user(&self, id: &str) -> Result<(), &'static str> {
+        self.repository.delete(id)
+    }
+}
 
 pub struct ServerPostService;
 
