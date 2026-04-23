@@ -6,6 +6,12 @@ pub struct ServerUserService {
     pub repository: Box<dyn UserRepository>,
 }
 
+impl ServerUserService {
+    pub fn new(repository: Box<dyn UserRepository>) -> Self {
+        Self { repository }
+    }
+}
+
 impl UserService for ServerUserService {
     fn create_user(&self, username: String, email: Email, bio: String, avatar_url: String) -> Result<User, &'static str> {
         let user = User {

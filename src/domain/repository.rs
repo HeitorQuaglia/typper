@@ -1,6 +1,6 @@
 use super::model::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email};
 
-pub trait UserRepository {
+pub trait UserRepository: Send {
     fn create(&self, user: User) -> Result<(), &'static str>;
     fn get_by_id(&self, id: &str) -> Result<Option<User>, &'static str>;
     fn get_by_email(&self, email: &Email) -> Result<Option<User>, &'static str>;
