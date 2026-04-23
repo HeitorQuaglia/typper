@@ -1,7 +1,12 @@
-use crate::domain::{Post, User, Comment, Tag, PostTag, Clap, FollowUser, Bookmark, Email, UserRepository, PostRepository, CommentRepository, TagRepository, PostTagRepository, ClapRepository, FollowUserRepository, BookmarkRepository};
+use crate::domain::{
+    Bookmark, BookmarkRepository, Clap, ClapRepository, Comment, CommentRepository, Email,
+    FollowUser, FollowUserRepository, Post, PostRepository, PostTag, PostTagRepository, Tag,
+    TagRepository, User, UserRepository,
+};
 use std::collections::HashMap;
-use std::sync::Mutex;
 use std::sync::Arc;
+use std::sync::Mutex;
+use std::sync::MutexGuard;
 
 #[derive(Clone)]
 pub struct InMemoryUserRepository {
@@ -18,7 +23,7 @@ impl InMemoryUserRepository {
 
 impl UserRepository for InMemoryUserRepository {
     fn create(&self, user: User) -> Result<(), &'static str> {
-        let mut store = self.store.lock().unwrap();
+        let mut store: MutexGuard<'_, HashMap<String, User>> = self.store.lock().unwrap();
         if store.contains_key(&user.id) {
             return Err("user already exists");
         }
@@ -54,31 +59,47 @@ impl UserRepository for InMemoryUserRepository {
     }
 }
 
-pub struct InMemoryPostRepository;
+pub struct InMemoryPostRepository {
+    store: Arc<Mutex<HashMap<String, Post>>>,
+}
 
 impl PostRepository for InMemoryPostRepository {
-    fn create(&self, _post: Post) -> Result<(), &'static str> {
-        todo!()
+    fn create(&self, post: Post) -> Result<(), &'static str> {
+        let mut store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
+        store.insert(post.id.clone(), post);
+        Ok(())
     }
 
-    fn get_by_id(&self, _id: &str) -> Result<Option<Post>, &'static str> {
-        todo!()
+    fn get_by_id(&self, id: &str) -> Result<Option<Post>, &'static str> {
+        let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
+        Ok(store.values().find(|u| u.id == *id).cloned())
     }
 
-    fn get_by_slug(&self, _slug: &str) -> Result<Option<Post>, &'static str> {
-        todo!()
+    fn get_by_slug(&self, slug: &str) -> Result<Option<Post>, &'static str> {
+        let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
+        Ok(store.values().find(|u| u.slug == *slug).cloned())
     }
 
-    fn get_by_author(&self, _author_id: &str) -> Result<Vec<Post>, &'static str> {
-        todo!()
+    fn get_by_author(&self, author_id: &str) -> Result<Vec<Post>, &'static str> {
+        let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
+        Ok(store.values().find(|u| u.author_id == *author_id).cloned())
     }
 
-    fn update(&self, _post: Post) -> Result<(), &'static str> {
-        todo!()
+    fn update(&self, post: Post) -> Result<(), &'static str> {
+        let mut store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
+        if !store.contains_key(&post.id) {
+            return Err("post not found");
+        }
+        store.insert(post.id.clone(), post);
+        Ok(())
     }
 
-    fn delete(&self, _id: &str) -> Result<(), &'static str> {
-        todo!()
+    fn delete(&self, id: &str) -> Result<(), &'static str> {
+        let mut store = self.store.lock().unwrap();
+        if store.remove(id).is_none() {
+            return Err("user not found");
+        }
+        Ok(())
     }
 }
 
@@ -145,7 +166,11 @@ impl ClapRepository for InMemoryClapRepository {
         todo!()
     }
 
-    fn get_by_user_and_target(&self, _user_id: &str, _target_id: &str) -> Result<Option<Clap>, &'static str> {
+    fn get_by_user_and_target(
+        &self,
+        _user_id: &str,
+        _target_id: &str,
+    ) -> Result<Option<Clap>, &'static str> {
         todo!()
     }
 

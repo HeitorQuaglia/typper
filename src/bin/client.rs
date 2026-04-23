@@ -1,3 +1,5 @@
+use typper::client::tui;
+
 fn main() {
-    println!("client");
+    tui::run().unwrap();
 }
