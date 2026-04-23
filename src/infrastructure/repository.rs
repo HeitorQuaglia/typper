@@ -82,7 +82,7 @@ impl PostRepository for InMemoryPostRepository {
 
     fn get_by_author(&self, author_id: &str) -> Result<Vec<Post>, &'static str> {
         let store: MutexGuard<'_, HashMap<String, Post>> = self.store.lock().unwrap();
-        Ok(store.values().find(|u| u.author_id == *author_id).cloned())
+        Ok(store.values().filter(|u| u.author_id == author_id).cloned().collect())
     }
 
     fn update(&self, post: Post) -> Result<(), &'static str> {
