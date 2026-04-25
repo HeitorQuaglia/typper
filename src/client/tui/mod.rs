@@ -31,10 +31,10 @@ impl App {
 
     fn handle_input(&mut self, code: KeyCode) {
         match code {
-            KeyCode::Tab | KeyCode::Right => {
+            KeyCode::Tab | KeyCode::Down => {
                 self.selected = (self.selected + 1) % 2;
             }
-            KeyCode::Left => {
+            KeyCode::Up => {
                 self.selected = if self.selected == 0 { 1 } else { 0 };
             }
             KeyCode::Enter => {
