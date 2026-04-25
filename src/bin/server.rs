@@ -9,7 +9,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         repository: Box::new(repo),
     };
     let state = AppState {
-        user_service: Arc::new(Mutex::new(Box::new(user_service))),
+        user_service: Arc::new(Mutex::new(user_service)),
     };
 
     let app = router::create_router(state);

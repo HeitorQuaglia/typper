@@ -1,8 +1,9 @@
 use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 
 // --- Value Objects ---
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Email(String);
 
 impl Email {
@@ -22,13 +23,13 @@ impl Email {
 
 // --- Enums ---
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PostStatus {
     Draft,
     Published,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClapTarget {
     Post,
     Comment,
@@ -36,7 +37,7 @@ pub enum ClapTarget {
 
 // --- Entities ---
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct User {
     pub id: String,
     pub username: String,
@@ -46,7 +47,7 @@ pub struct User {
     pub created_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Post {
     pub id: String,
     pub author_id: String,
@@ -63,7 +64,7 @@ pub struct Post {
     pub comment_count: u64,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Tag {
     pub id: String,
     pub name: String,
@@ -71,13 +72,13 @@ pub struct Tag {
 }
 
 /// Junction between Post and Tag — enforces uniqueness via the pair (post_id, tag_id).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PostTag {
     pub post_id: String,
     pub tag_id: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Comment {
     pub id: String,
     pub post_id: String,
@@ -89,7 +90,7 @@ pub struct Comment {
 }
 
 /// target_type + target_id replace the old union of optional fields.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Clap {
     pub id: String,
     pub user_id: String,
@@ -99,7 +100,7 @@ pub struct Clap {
 }
 
 /// Uniqueness: (follower_id, following_id) must be unique at the DB level.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FollowUser {
     pub id: String,
     pub follower_id: String,
@@ -108,7 +109,7 @@ pub struct FollowUser {
 }
 
 /// Uniqueness: (user_id, post_id) must be unique at the DB level.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Bookmark {
     pub id: String,
     pub user_id: String,
